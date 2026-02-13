@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Will You Be My Valentine?</title>
+
+<style>
+    body {
+        height: 100vh;
+        margin: 0;
+        overflow: hidden;
+        font-family: 'Segoe UI', sans-serif;
+        background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        position: relative;
+    }
+
+    h1 {
+        color: #b30059;
+        font-size: 2.2em;
+        margin-bottom: 10px;
+        z-index: 10;
+    }
+
+    p {
+        color: #800040;
+        font-size: 1.1em;
+        z-index: 10;
+    }
+
+    .buttons {
+        margin-top: 30px;
+        position: relative;
+        width: 320px;
+        height: 220px;
+        z-index: 10;
+    }
+
+    button {
+        padding: 14px 28px;
+        font-size: 16px;
+        border: none;
+        border-radius: 25px;
+        cursor: pointer;
+        position: absolute;
+        transition: transform 0.2s;
+    }
+
+    #yes {
+        background-color: #ff4d6d;
+        color: white;
+        left: 40px;
+        top: 90px;
+    }
+
+    #no {
+        background-color: #dddddd;
+        color: black;
+        left: 180px;
+        top: 90px;
+    }
+
+    /* Floating hearts */
+    .heart {
+        position: absolute;
+        color: rgba(255, 0, 80, 0.6);
+        font-size: 20px;
+        animation: floatUp 6s linear infinite;
+        z-index: 5;
+    }
+
+    @keyframes floatUp {
+        0% { transform: translateY(100vh); opacity: 0; }
+        10% { opacity: 1; }
+        100% { transform: translateY(-10vh); opacity: 0; }
+    }
+
+    /* Confetti pieces */
+    .confetti {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        background-color: red;
+        z-index: 1000;
+        opacity: 0.7;
+        transform: rotate(0deg);
+        pointer-events: none;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>Will you be my Valentine? 💖</h1>
+<p>I promise unlimited love, hugs & snacks 🥰</p>
+
+<div class="buttons">
+    <button id="yes">Yes 💘</button>
+    <button id="no">No 🙃</button>
+</div>
+
+<!-- Background Music -->
+<audio autoplay loop>
+    <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_2cdbb9fa36.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const noBtn = document.getElementById("no");
+const yesBtn = document.getElementById("yes");
+
+// Move "No" button
+function moveButton() {
+    const maxX = 260;
+    const maxY = 160;
+    const x = Math.random() * maxX;
+    const y = Math.random() * maxY;
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+}
+noBtn.addEventListener("mouseover", moveButton);
+noBtn.addEventListener("touchstart", moveButton);
+
+// Yes click - grows bigger + confetti
+let yesScale = 1;
+yesBtn.addEventListener("click", () => {
+    yesScale += 0.2;
+    yesBtn.style.transform = `scale(${yesScale})`;
+    createConfetti(20);
+
+    if (yesScale >= 2.5) {
+        document.body.innerHTML = `
+            <h1 style="color:#b30059">YAY!!! 💕🥰</h1>
+            <p style="font-size:1.3em;color:#800040">
+            You just made me the happiest person ❤️<br>
+            Happy Valentine’s Day, my love 🌹
+            </p>
+        `;
+        confettiLoop();
+    }
+});
+
+// Floating hearts generator
+function createHeart() {
+    const heart = document.createElement("div");
+    heart.className = "heart";
+    heart.innerHTML = "❤️";
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.animationDuration = (Math.random() * 3 + 4) + "s";
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 6000);
+}
+setInterval(createHeart, 400);
+
+// Confetti generator
+function createConfetti(count) {
+    for (let i = 0; i < count; i++) {
+        const confetti = document.createElement("div");
+        confetti.className = "confetti";
+        confetti.style.backgroundColor = `hsl(${Math.random()*360}, 70%, 60%)`;
+        confetti.style.left = Math.random() * window.innerWidth + "px";
+        confetti.style.top = Math.random() * window.innerHeight + "px";
+        confetti.style.width = confetti.style.height = Math.random()*8 + 5 + "px";
+        document.body.appendChild(confetti);
+        animateConfetti(confetti);
+    }
+}
+
+function animateConfetti(confetti) {
+    const xMove = (Math.random() - 0.5) * 200;
+    const yMove = (Math.random() - 0.5) * 200;
+    confetti.animate([
+        { transform: `translate(0,0) rotate(0deg)`, opacity: 1 },
+        { transform: `translate(${xMove}px, ${yMove}px) rotate(720deg)`, opacity: 0 }
+    ], { duration: 2000 + Math.random()*1000, easing: 'ease-out' });
+    setTimeout(() => confetti.remove(), 3000);
+}
+
+// Continuous confetti loop after final screen
+function confettiLoop() {
+    setInterval(() => createConfetti(10), 500);
+}
+</script>
+
+</body>
+</html>
